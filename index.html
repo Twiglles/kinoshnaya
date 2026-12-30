@@ -11,10 +11,29 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
   <link rel="preload" href="benzin-semibold.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="dates.css">
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="dates.css?v=2">
+  <style>
+    .voting-closed .layout { grid-template-columns: minmax(0, 1fr) 0; }
+    .voting-closed .panel { display: none; }
+    .soon-card {
+      margin-top: 28px; padding: 26px 22px;
+      border-radius: 18px; border: 1px solid var(--line);
+      background: var(--surface); max-width: 560px;
+    }
+    .soon-card h2 { font: 700 22px/1.2 Unbounded, sans-serif; margin: 0 0 10px; }
+    .soon-card p { margin: 0 0 18px; color: var(--muted); }
+    .soon-btn {
+      display: inline-block; padding: 11px 18px; border-radius: 999px;
+      background: var(--accent); color: var(--white); text-decoration: none;
+      font-size: 14px; font-weight: 600;
+    }
+  </style>
   <!-- Если пришли по ссылке на «Когда смотрим?», сразу открываем эту вкладку, без мигания. -->
-  <script>if (location.hash === "#when") document.documentElement.classList.add("tab-when", "tab-switching");</script>
+  <script>
+    document.documentElement.classList.add("voting-closed");
+    if (location.hash === "#when") document.documentElement.classList.add("tab-when", "tab-switching");
+  </script>
 </head>
 <body>
   <div class="layout" id="layout">
@@ -26,7 +45,7 @@
           <a href="./#when" data-tab="when">Когда смотрим?</a>
         </nav>
         <div class="pane" data-pane="what">
-          <p class="lead">Листайте, изучайте и отмечайте фильмы, которые хотите посмотреть. Можно выбрать несколько — повторное нажатие снимает голос. Таблица результатов обновляется в реальном времени. Нужного фильма нет — добавьте его в конце списка.</p>
+          <p class="lead">Голосование за фильмы скоро будет.</p>
           <div id="mode-note" class="mode-note" hidden></div>
         </div>
         <div class="pane" data-pane="when">
@@ -49,57 +68,17 @@
             <button type="button" class="link-btn" id="d-clear" hidden>Сбросить</button>
           </div>
         </div>
-        <section id="d-board" class="board-cal" aria-label="Календарь"></section>
+        <section id="d-board" class="board-months" aria-label="Календарь"></section>
       </div>
 
-      <!-- «Что смотрим?»: фильмы -->
+      <!-- «Что смотрим?»: скоро будет -->
       <div class="pane" data-pane="what">
-      <section id="films" class="films" aria-label="Фильмы"></section>
-
-      <section class="add" aria-label="Добавить фильм">
-        <button type="button" class="film add-cta" id="add-open">
-          <span class="poster add-poster"><span class="plus" aria-hidden="true">+</span></span>
-          <span class="info">
-            <span class="add-title">Добавить фильм</span>
-            <span class="sub">Нет нужного фильма? Добавьте его сами: название, год, режиссёр, актёры, рейтинги и постер.</span>
-          </span>
-        </button>
-
-        <form class="film add-form" id="add-form" hidden novalidate autocomplete="off">
-          <label class="poster drop" id="drop" title="Загрузить постер">
-            <input type="file" accept="image/*" id="f-file" hidden>
-            <img id="f-preview" alt="" hidden>
-            <span class="drop-hint"><span class="plus" aria-hidden="true">+</span>Постер<small>нажмите, перетащите<br>или вставьте картинку</small></span>
-          </label>
-          <div class="info">
-            <input class="f-title" name="title" placeholder="Название фильма" maxlength="120" required>
-            <div class="f-row">
-              <input name="original" placeholder="Оригинальное название" maxlength="120">
-              <input name="year" placeholder="Год" inputmode="numeric" maxlength="4" class="f-short">
-              <input name="runtime" placeholder="Мин" inputmode="numeric" maxlength="3" class="f-short">
-            </div>
-            <textarea name="about" rows="2" placeholder="Коротко, о чём фильм" maxlength="300"></textarea>
-            <dl class="facts">
-              <dt>Режиссёр</dt><dd><input name="director" placeholder="Имя режиссёра" maxlength="120"></dd>
-              <dt>В ролях</dt><dd><input name="cast" placeholder="Актёры через запятую" maxlength="300"></dd>
-              <dt>Жанр</dt><dd><input name="genre" placeholder="Например: драма, биография" maxlength="120"></dd>
-              <dt>Постер</dt><dd><input name="posterUrl" placeholder="…или ссылка на картинку" maxlength="1000"></dd>
-            </dl>
-            <div class="rates">
-              <label class="rate"><span class="tag">IMDb</span><input name="imdb" placeholder="—" inputmode="decimal" maxlength="4"></label>
-              <label class="rate"><span class="tag">КП</span><input name="kp" placeholder="—" inputmode="decimal" maxlength="4"></label>
-              <label class="rate"><span class="tag">RT</span><input name="rt" placeholder="—" inputmode="numeric" maxlength="3">%</label>
-            </div>
-            <div class="vote-row">
-              <button type="submit" class="vote solid" id="add-submit">Добавить фильм</button>
-              <button type="button" class="link-btn" id="add-cancel">Отмена</button>
-              <span class="form-msg" id="form-msg" role="status"></span>
-            </div>
-          </div>
-        </form>
-      </section>
-
-      <footer class="foot">Twiglles Киношная · голосование</footer>
+        <section class="soon-card" aria-label="Голосование за фильмы">
+          <h2>Скоро будет</h2>
+          <p>Голосование за фильмы пока на паузе. Пока можно выбрать удобные дни в календаре клуба.</p>
+          <a class="soon-btn" href="./#when" data-tab-jump="when">Перейти к календарю</a>
+        </section>
+        <footer class="foot">Twiglles Киношная · голосование</footer>
       </div>
     </main>
 
@@ -119,12 +98,14 @@
     </aside>
   </div>
 
-  <script src="config.js"></script>
+  <script src="config.js?v=2"></script>
+  <!-- Включить обратно, когда откроется голосование за фильмы:
   <script src="films.js"></script>
   <script src="app.js"></script>
-  <script src="dates-common.js"></script>
-  <script src="dates.js"></script>
-  <script src="tabs.js"></script>
+  -->
+  <script src="dates-common.js?v=2"></script>
+  <script src="dates.js?v=2"></script>
+  <script src="tabs.js?v=2"></script>
   <script src="typo.js"></script>
 </body>
 </html>

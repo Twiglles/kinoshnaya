@@ -3,7 +3,6 @@
   const S = K.settings;
   const { $, esc, store } = K;
   const LK = "kino.dates.mine." + S.pollId;
-  const ym = S.months[0];
   // Список времён открывается в клетке; на телефоне — снизу листом.
   const touch = !matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -27,30 +26,52 @@
   const listShort = (list) => shortOf(list[0]) + (list.length > 1 ? ` +${list.length - 1}` : "");
   const listTiny = (list) => (list.length > 1 ? `×${list.length}` : tinyOf(list[0]));
 
-  // ---------- календарь на весь экран ----------
-  function renderBoard() {
+  // ---------- календарь (один или несколько месяцев) ----------
+  function monthGridHTML(ym) {
     const [y, m] = ym.split("-").map(Number);
     const first = new Date(y, m - 1, 1);
     const total = new Date(y, m, 0).getDate();
     const lead = (first.getDay() + 6) % 7;
     const rows = Math.ceil((lead + total) / 7);
-    $("#d-month").innerHTML = `${K.MONTHS[m - 1]} <span>${y}</span>`;
 
-    let html = K.WD.map((w, i) => `<div class="wd${i > 4 ? " we" : ""}">${w}</div>`).join("");
-    for (let i = 0; i < lead; i++) html += `<div class="cell blank" aria-hidden="true"></div>`;
+    let cells = K.WD.map((w, i) => `<div class="wd${i > 4 ? " we" : ""}">${w}</div>`).join("");
+    for (let i = 0; i < lead; i++) cells += `<div class="cell blank" aria-hidden="true"></div>`;
     for (let d = 1; d <= total; d++) {
       const k = K.keyOf(y, m, d);
       const we = (new Date(y, m - 1, d).getDay() + 6) % 7 > 4;
-      if (k < K.todayKey) { html += `<div class="cell past${we ? " we" : ""}"><span class="dn">${d}</span></div>`; continue; }
-      html += `<div class="cell${we ? " we" : ""}" data-k="${k}"tabindex="0" role="button" aria-haspopup="listbox" aria-label="${esc(K.fmtDayLong(k))}: во сколько удобно">
+      if (k < K.todayKey) { cells += `<div class="cell past${we ? " we" : ""}"><span class="dn">${d}</span></div>`; continue; }
+      cells += `<div class="cell${we ? " we" : ""}" data-k="${k}" tabindex="0" role="button" aria-haspopup="listbox" aria-label="${esc(K.fmtDayLong(k))}: во сколько удобно">
         <span class="dn">${d}</span>
         <span class="cnt"></span>
         <span class="pick"><span class="pick-text">время</span><span class="pick-tiny"></span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </div>`;
     }
+    return { y, m, rows, cells };
+  }
+
+  function renderBoard() {
     const board = $("#d-board");
-    board.style.setProperty("--rows", rows);
-    board.innerHTML = html;
+    const monthHead = $("#d-month");
+    if (S.months.length === 1) {
+      const g = monthGridHTML(S.months[0]);
+      monthHead.hidden = false;
+      monthHead.innerHTML = `${K.MONTHS[g.m - 1]} <span>${g.y}</span>`;
+      board.className = "board-cal";
+      board.style.setProperty("--rows", g.rows);
+      board.innerHTML = g.cells;
+    } else {
+      monthHead.hidden = true;
+      monthHead.innerHTML = "";
+      board.className = "board-months";
+      board.style.removeProperty("--rows");
+      board.innerHTML = S.months.map((ym) => {
+        const g = monthGridHTML(ym);
+        return `<div class="board-month">
+          <h2 class="month-title">${K.MONTHS[g.m - 1]} <span>${g.y}</span></h2>
+          <div class="board-cal" style="--rows:${g.rows}">${g.cells}</div>
+        </div>`;
+      }).join("");
+    }
     updateBoard();
   }
 

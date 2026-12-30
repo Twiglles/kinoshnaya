@@ -38,6 +38,11 @@
     e.preventDefault();
     go(a.dataset.tab, true);
   }));
+  document.querySelectorAll("[data-tab-jump]").forEach((a) => a.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+    e.preventDefault();
+    go(a.dataset.tabJump, true);
+  }));
   window.addEventListener("popstate", () => go(location.hash === "#when" ? "when" : "what", false));
 
   apply(location.hash === "#when" ? "when" : "what");

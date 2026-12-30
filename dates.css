@@ -38,6 +38,13 @@
 .save { display: flex; align-items: center; gap: 10px; margin-left: auto; color: var(--muted); font-size: 13.5px; }
 .save .link-btn { font-size: 13px; }
 
+.board-months {
+  display: flex; flex-direction: column; gap: 34px;
+  margin-bottom: 48px;
+}
+.board-month .month-title { margin: 0 0 12px; }
+.board-months .board-cal { min-height: 0; margin-bottom: 0; }
+
 .board-cal {
   flex: 1;
   display: grid;
